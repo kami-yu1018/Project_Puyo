@@ -1,5 +1,6 @@
 #include"Game.h"
 #include"DxLib.h"
+#include<time.h>
 
 /// <summary>
 /// 初期化処理
@@ -20,6 +21,11 @@ void Game::Initialize()
 				field[y][x] = -1;
 		}
 	}
+	//	ランダムの初期化
+	srand((unsigned int)time(NULL));
+	
+	//	最初のぷよをランダムに設定
+	pNext1 = rand() % 5; pNext2 = rand() % 5;
 }
 
 /// <summary>
@@ -27,9 +33,30 @@ void Game::Initialize()
 /// </summary>
 void Game::Update()
 {
-	static int pNext1, pNext2;	//	ネクスト
-	static int pNo1, pNo2;		//	今出ているぷよ
-	static int px1, py1, px2, py2;	//	ぷよの座標
+	switch (status)
+	{
+	case NEXT:	//	ネクストぷよ出現
+		px1 = 3; py1 = 1; px2 = 3; py2 = 0;	//	動かすぷよを初期位置にする
+		pNo1 = pNext1; pNo2 = pNext2;		//	ネクストぷよから動かすぷよの種類を引継ぎ
+		pNext1 = rand() % 5; pNext2 = rand() % 5;	//	ネクストぷよの再設定
+		status = NORMAL;
+		break;
+
+	case NORMAL:	//	通常
+		break;
+
+	case FALL:	//	ぷよ落下
+		break;
+
+	case ERASE1:	//ぷよ消去前
+		break;
+
+	case ERASE2:	//	ぷよ消去中
+	}
+	
+
+	
+
 }
 
 
