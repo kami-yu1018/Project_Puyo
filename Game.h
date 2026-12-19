@@ -1,4 +1,5 @@
 #pragma once
+#include<time.h>
 
 
 class Game
@@ -20,6 +21,8 @@ protected:
 	int rpt = 0;				//	‚Õ‚æ‚ğ“®‚©‚·‘¬‚³
 	int downTime = 1000;		//	‹­§—‰ºŠÔ
 	int downCount;			//	ƒJƒEƒ“ƒ^
+
+	time_t nowTime;
 
 	enum
 	{

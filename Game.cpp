@@ -1,6 +1,6 @@
 #include"Game.h"
+#include"main.h"
 #include"DxLib.h"
-#include<time.h>
 
 /// <summary>
 /// 初期化処理
@@ -26,6 +26,8 @@ void Game::Initialize()
 	
 	//	最初のぷよをランダムに設定
 	pNext1 = rand() % 5; pNext2 = rand() % 5;
+
+	nowTime = time(NULL);
 }
 
 /// <summary>
@@ -43,6 +45,81 @@ void Game::Update()
 		break;
 
 	case NORMAL:	//	通常
+		//	仮の座標にぷよの座標を入れておく
+		int kx1 = px1;
+		int ky1 = py1;
+		int kx2 = px2;
+		int ky2 = py2;
+
+		//	カーソルキーとスペースキーの値をよみとり年数に確定
+		bool keyLeft =CheckHitKey(KEY_INPUT_LEFT);
+		bool keyRight = CheckHitKey(KEY_INPUT_RIGHT);
+		bool keyUp = CheckHitKey(KEY_INPUT_UP);
+		bool keyDown = CheckHitKey(KEY_INPUT_DOWN);
+
+		//	カーソルの舌を押したとき、時間による嬌声落下などでぷよが落下中ならtrueになるフラグ
+		bool flag = false;
+
+		//	スペースキーが押されている場合、仮のぷよ座標を回転
+		if (PushHitKey(KEY_INPUT_SPACE))
+		{
+			if (kx2 > kx1)
+			{
+				kx2 = kx1;
+				ky2 = ky1 + 1;
+			}
+			else if (kx2 < kx1)
+			{
+				kx2 = kx1;
+				ky2 = ky1 - 1;
+			}
+			else if (ky2 > ky1)
+			{
+				ky2 = ky1;
+				kx2 = kx1 - 1;
+			}
+			else
+			{
+				ky2 = ky1;
+				kx2 = kx1 + 1;
+			}
+		}
+		//	下が押されたとき、ぷよのｙ座標を＋１し、落下フラグをセットする
+		//	推した瞬間はすぐに落下、押し続けているならキーリピート時間10ミリ秒をすぎたときだけ落下
+		else if (PushHitKey(KEY_INPUT_DOWN) ||
+			CheckHitKey(KEY_INPUT_DOWN) && nowTime - rpt > 10)
+		{
+			ky1++; ky2++; 
+			flag = true;
+			rpt = nowTime;
+		}
+		//	左右キーを推したときも同じくぷよの座標を左右に動かす
+		else if (PushHitKey(KEY_INPUT_LEFT) ||
+			CheckHitKey(KEY_INPUT_LEFT) && nowTime - rpt > 150)
+		{
+			kx1--; kx2--;
+			rpt = nowTime;
+		}
+		else if (PushHitKey(KEY_INPUT_RIGHT) ||
+			CheckHitKey(KEY_INPUT_RIGHT) && nowTime - rpt > 150)
+		{
+			kx1++; kx2++;
+			rpt = nowTime;
+		}
+		//	どのキーも押されていないとき嬌声落下時間をすぎていればぷよのｙ座標を＋１して落下フラグをセット
+		else if (nowTime - downCount > downTime)
+		{
+			ky1++; ky2++;
+			flag = true;
+			downCount = nowTime;
+		}
+		//	もしぷよを動かした先ならば、実際の座標に仮の座標を入れます
+		else if (flag)
+		{
+			field[py1][px1] = pNo1;
+			field[py2][px2] = pNo2;
+			status = FALL;
+		}
 		break;
 
 	case FALL:	//	ぷよ落下
