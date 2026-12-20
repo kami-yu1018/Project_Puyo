@@ -7,7 +7,7 @@
 /// </summary>
 void Game::Initialize()
 {
-	puyo = LoadGraph("puyo.png");	//	画像を読み込み
+	puyo = LoadGraph("image/puyo.png");	//	画像を読み込み
 
 	//	画面データ配列を初期化
 	//	壁＝５、空白＝-１
@@ -35,6 +35,8 @@ void Game::Initialize()
 /// </summary>
 void Game::Update()
 {
+	nowTime = GetNowCount();
+
 	int kx1 = 0, ky1 = 0;
 	int kx2 = 0, ky2 = 0;
 	bool keyL = false, keyR = false;
@@ -118,8 +120,9 @@ void Game::Update()
 			flag = true;
 			downCount = nowTime;
 		}
+		
 		//	もしぷよを動かした先ならば、実際の座標に仮の座標を入れます
-		else if (field[ky1][kx1] == -1 &&
+		if (field[ky1][kx1] == -1 &&
 			field[ky2][kx2] == -1)
 		{
 			px1 = kx1; py1 = ky1;
@@ -181,17 +184,19 @@ void Game::Update()
 		}
 
 		//	画面の一番下から上、左から右に順次結合チェック
-		for (int y = 0 ,i = 0; y < 15; --y)
+		for (int y = 13 ,i = 0; y >= 0; y--)
 		{
 			for (int x = 1; x < 7; ++x)
 			{
 				//	まだ結合チェックを行っていなくてなおかつそこが空間でなければ
-				if (cmb[y][x] == 0 && field[y][x] != -1)
+				if (cmb[y][x] == 0 && 
+					field[y][x] != -1 &&
+					field[y][x] != 5)
 				{
 					i++;
 					
 					//	現在の座標にあるぷよから繋がっているぷよの数を変数retに代入
-					int ret = CheckCombine(x, y, field[x][y],i);
+					int ret = CheckCombine(x, y, field[y][x],i);
 
 					//	繋がってるぷよの数が４以上ならば
 					if (ret >= 4)
@@ -220,7 +225,7 @@ void Game::Update()
 		}
 		else			//	結合ぷよが存在しない場合
 		{
-			for (int y = 13; y >= 0; y--)
+			for (int y = 1; y >= 0; y--)
 			{
 				for (int x = 1; x < 7; x++)
 				{
@@ -309,6 +314,8 @@ void Game::Exit()
 /// <returns></returns>
 int Game::CheckCombine(int x, int y, int pno, int cno)
 {
+	if (x < 1 || x > 6 || y < 0 || y > 13)
+		return 0;
 	//	調べようとする一のぷよの種類が違うまたはすでにチェック済みの場合、０を返す
 	if (field[y][x] != pno || cmb[y][x] != 0)
 		return 0;

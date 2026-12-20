@@ -58,8 +58,6 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 			}
 		}
 
-		game.Update();
-
 		// リフレッシュレートを設定するための処理
 		clock_t check_fps = clock() + CLOCKS_PER_SEC / 60;
 
@@ -71,6 +69,9 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 
 		// 画面上の描画を初期化（画面を消去）
 		ClearDrawScreen();
+
+		game.Update();
+
 		// リフレッシュレートが一定になるまで待つ処理
 		while (clock() < check_fps) {}
 
