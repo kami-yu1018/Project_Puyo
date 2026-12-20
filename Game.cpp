@@ -114,28 +114,178 @@ void Game::Update()
 			downCount = nowTime;
 		}
 		//	もしぷよを動かした先ならば、実際の座標に仮の座標を入れます
+		else if (field[ky1][kx1] == -1 &&
+			field[ky2][kx2] == -1)
+		{
+			px1 = kx1; py1 = ky1;
+			px2 = kx2; py2 = ky2;
+		}
+		//	もしぷよを動かした先が空ではなく壁か他のぷよに当たったとかつ落下中のとき
 		else if (flag)
 		{
+			//	現在のぷ夜を画面配列に入れる
 			field[py1][px1] = pNo1;
 			field[py2][px2] = pNo2;
+			//	状態変数を落下中にする
 			status = FALL;
 		}
 		break;
 
 	case FALL:	//	ぷよ落下
+		Sleep(50);	//	５０f待機
+		flag = false;
+
+		//	ぷよが一つでも落下中であればフラグが正になる
+		//	画面の一番下から上へ順次調べてる
+		for (int y = 12; y >= 0; y--)
+		{
+			for (int x = 1; x < 7; x++)
+			{
+				//	現在調べている座標にぷよがあるかつその一つ下が空間ならば
+				if (field[y][x] != -1 && field[y + 1][x] == -1)
+				{
+					//	落下処理を行う
+					field[y + 1][x] = field[y][x];
+					field[y][x] = -1;
+					flag = true;
+				}
+			}
+		}
+
+		//	ぷよが一つも落下中でなければ状態をぷよ消しチェックにする
+		if (flag == false)
+		{
+			status = ERASE1;
+		}
 		break;
 
 	case ERASE1:	//ぷよ消去前
+		flag = false;	//	一つでも連結ぷよがあればこのフラグがtrueになる
+
+		//	結合チェック配列と結合リストを全てクリア
+		for (int y = 0; y < 15; y++)
+		{
+			for (int x = 0; x < 8; x++)
+			{
+				cmb[y][x] = 0;
+			}
+		}
+		for (int i = 0; i < 30; i++)
+		{
+			eraceList[i] = false;
+		}
+
+		//	画面の一番下から上、左から右に順次結合チェック
+		for (int y = 0 ,i = 0; y < 15; --y)
+		{
+			for (int x = 1; x < 7; ++x)
+			{
+				//	まだ結合チェックを行っていなくてなおかつそこが空間でなければ
+				if (cmb[y][x] == 0 && field[y][x] != -1)
+				{
+					i++;
+					
+					//	現在の座標にあるぷよから繋がっているぷよの数を変数retに代入
+					int ret = CheckCombine(x, y, field[x][y],i);
+
+					//	繋がってるぷよの数が４以上ならば
+					if (ret >= 4)
+					{
+						flag = true;			//	連結フラグをセット
+						eraceList[i] = true;	//	結合リストをセット
+						score += ret * 10;		//	得点を繋がった数＊１０
+					}
+				}
+			}
+		}
+
+		if (flag)		//	結合ぷよが存在する場合
+		{
+			for (int y = 13; y >= 0; y--)
+			{
+				for (int x = 1; x < 7; x++)
+				{
+					if (eraceList[cmb[y][x]])
+					{
+						field[y][x] = 5;	//	結合ぷ夜を灰色の消しぷよに入れ替え
+					}
+				}
+			}
+			status = ERASE2;
+		}
+		else			//	結合ぷよが存在しない場合
+		{
+			for (int y = 13; y >= 0; y--)
+			{
+				for (int x = 1; x < 7; x++)
+				{
+					if (field[y][x] != -1)	//	上部２段のどこかにぷよが存在するかを調べる
+					{
+						overFlag = true;	//	あればゲームオーバーフラグをセット
+					}
+				}
+			}
+			status = NEXT;
+		}
 		break;
 
 	case ERASE2:	//	ぷよ消去中
+		Sleep(500);	//	５００ｆ待機
+		for (int y = 13; y >= 0; y--)
+		{
+			for (int x = 1; x < 7; x++)
+			{
+				if (field[y][x] == 5)
+				{
+					field[y][x] = -1;
+				}
+			}
+		}
+		status = FALL;
 	}
 	
-
-	
-
+	//	描画処理
+	Draw();
 }
 
+/// <summary>
+/// 描画処理
+/// </summary>
+void Game::Draw()
+{
+	DrawBox(192, 0, 256, 448, GetColor(150, 150, 150), false);	//	画面右側灰色の四角
+	DrawLine(0, 64, 192, 64, GetColor(255, 255, 255));		//	ゲームオーバーになる線
+
+	//	画面配列を見てぷよを描く
+	for (int y = 0; y < 14; y++)
+	{
+		for (int x = 1; x < 7; x++)
+		{
+			if (field[y][x] != -1)
+			{
+				DrawRectGraph((x - 1) * 32, y * 32, field[y][x] * 32, 0, 32, 32, puyo, TRUE);
+			}
+		}
+	}
+
+	
+	if (status == NORMAL)
+	{
+		//	現在のぷよを表示
+		DrawRectGraph((px1 - 1) * 32, py1 * 32, pNo1 * 32, 0, 32, 32, puyo, TRUE);
+		DrawRectGraph((px2 - 1) * 32, py2 * 32, pNo2 * 32, 0, 32, 32, puyo, TRUE);
+
+		//	ネクストぷよを表示
+		DrawRectGraph(208, 144, pNext2 * 32, 0, 32, 32, puyo, TRUE);
+		DrawRectGraph(208, 144 + 32, pNext1 * 32, 0, 32, 32, puyo, TRUE);
+	}
+
+	if (overFlag)
+	{
+		DrawString(100, 100, "GameOver...", GetColor(255, 255, 255));
+		over = true;
+	}
+}
 
 /// <summary>
 /// 終了処理

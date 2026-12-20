@@ -39,6 +39,8 @@ public:
 	void Update();		//	XVˆ—
 	void Exit();		//	I—¹ˆ—
 
+	void Draw();		//	•`‰æˆ—
+
 	int CheckCombine(int x, int y, int pno, int cno);
 
 };

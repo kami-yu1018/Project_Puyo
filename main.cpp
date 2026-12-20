@@ -1,4 +1,5 @@
 #include"main.h"
+#include"Game.h"
 
 char key_buffer[256];
 int KeyFrame[256];
@@ -38,6 +39,9 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 		KeyFrame[i] = 0;
 	}
 
+	Game game;
+	game.Initialize();
+
 	// ------------------------------
 	//  ゲームループ
 	// ------------------------------
@@ -60,6 +64,9 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 		// マウスカーソル表示設定
 		SetMouseDispFlag(TRUE);
 
+
+		game.Update();
+
 		// printfDxの初期化
 		clsDx();
 
@@ -81,6 +88,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 	// =======================================
 	//  終了処理
 	// =======================================
+	game.Exit();
 
 	// ＤＸライブラリ使用の終了処理
 	DxLib_End();							// ＤＸライブラリ使用の終了処理
