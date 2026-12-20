@@ -12,5 +12,3 @@
 #define WINDOW_H 720	// 画面サイズ　縦
 
 bool PushHitKey(int key);
-
-bool over = false;

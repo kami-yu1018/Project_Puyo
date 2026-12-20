@@ -35,6 +35,11 @@ void Game::Initialize()
 /// </summary>
 void Game::Update()
 {
+	int kx1 = 0, ky1 = 0;
+	int kx2 = 0, ky2 = 0;
+	bool keyL = false, keyR = false;
+	bool keyU = false, keyD = false;
+	bool flag = false;
 	switch (status)
 	{
 	case NEXT:	//	ネクストぷよ出現
@@ -46,19 +51,19 @@ void Game::Update()
 
 	case NORMAL:	//	通常
 		//	仮の座標にぷよの座標を入れておく
-		int kx1 = px1;
-		int ky1 = py1;
-		int kx2 = px2;
-		int ky2 = py2;
+		kx1 = px1;
+		ky1 = py1;
+		kx2 = px2;
+		ky2 = py2;
 
 		//	カーソルキーとスペースキーの値をよみとり年数に確定
-		bool keyLeft =CheckHitKey(KEY_INPUT_LEFT);
-		bool keyRight = CheckHitKey(KEY_INPUT_RIGHT);
-		bool keyUp = CheckHitKey(KEY_INPUT_UP);
-		bool keyDown = CheckHitKey(KEY_INPUT_DOWN);
+		keyL =CheckHitKey(KEY_INPUT_LEFT);
+		keyR = CheckHitKey(KEY_INPUT_RIGHT);
+		keyU = CheckHitKey(KEY_INPUT_UP);
+		keyD = CheckHitKey(KEY_INPUT_DOWN);
 
 		//	カーソルの舌を押したとき、時間による嬌声落下などでぷよが落下中ならtrueになるフラグ
-		bool flag = false;
+		flag = false;
 
 		//	スペースキーが押されている場合、仮のぷよ座標を回転
 		if (PushHitKey(KEY_INPUT_SPACE))
@@ -283,7 +288,6 @@ void Game::Draw()
 	if (overFlag)
 	{
 		DrawString(100, 100, "GameOver...", GetColor(255, 255, 255));
-		over = true;
 	}
 }
 
