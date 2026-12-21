@@ -41,6 +41,7 @@ void PuyoSystem::Update()
 	int kx2 = 0, ky2 = 0;
 	bool keyL = false, keyR = false;
 	bool keyU = false, keyD = false;
+	bool keyE = false, keyQ = false;
 	bool flag = false;
 	if (!overFlag)	//	ゲームオーバーでないときに処理を実行
 	{
@@ -61,17 +62,19 @@ void PuyoSystem::Update()
 			kx2 = px2;
 			ky2 = py2;
 
-			//	カーソルキーとスペースキーの値をよみとり年数に確定
+			//	移動用キーと回転用キーが押されているかどうかを調べる
 			keyL = CheckHitKey(KEY_INPUT_LEFT);
 			keyR = CheckHitKey(KEY_INPUT_RIGHT);
 			keyU = CheckHitKey(KEY_INPUT_UP);
 			keyD = CheckHitKey(KEY_INPUT_DOWN);
 
+			keyE = PushHitKey(KEY_INPUT_E);
+			keyQ = PushHitKey(KEY_INPUT_Q);
+
 			//	カーソルの下を押したとき、時間による強制落下などでぷよが落下中ならtrueになるフラグ
 			flag = false;
 
-			//	スペースキーが押されている場合、仮のぷよ座標を回転
-			if (PushHitKey(KEY_INPUT_SPACE))
+			if (keyE)	//	Eキーで右回転
 			{
 				if (kx2 > kx1)
 				{
@@ -92,6 +95,29 @@ void PuyoSystem::Update()
 				{
 					ky2 = ky1;
 					kx2 = kx1 + 1;
+				}
+			}
+			else if (keyQ)	//	Qキーで左回転
+			{
+				if (kx2 > kx1)
+				{
+					kx2 = kx1;
+					ky2 = ky1 - 1;
+				}
+				else if (kx2 < kx1)
+				{
+					kx2 = kx1;
+					ky2 = ky1 + 1;
+				}
+				else if (ky2 > ky1)
+				{
+					ky2 = ky1;
+					kx2 = kx1 + 1;
+				}
+				else
+				{
+					ky2 = ky1;
+					kx2 = kx1 - 1;
 				}
 			}
 			//	下が押されたとき、ぷよのｙ座標を＋１し、落下フラグをセットする
