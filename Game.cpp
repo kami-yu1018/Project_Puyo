@@ -42,216 +42,219 @@ void Game::Update()
 	bool keyL = false, keyR = false;
 	bool keyU = false, keyD = false;
 	bool flag = false;
-	switch (status)
+	if(!overFlag)
 	{
-	case NEXT:	//	ネクストぷよ出現
-		px1 = 3; py1 = 1; px2 = 3; py2 = 0;	//	動かすぷよを初期位置にする
-		pNo1 = pNext1; pNo2 = pNext2;		//	ネクストぷよから動かすぷよの種類を引継ぎ
-		pNext1 = rand() % 5; pNext2 = rand() % 5;	//	ネクストぷよの再設定
-		status = NORMAL;
-		break;
-
-	case NORMAL:	//	通常
-		//	仮の座標にぷよの座標を入れておく
-		kx1 = px1;
-		ky1 = py1;
-		kx2 = px2;
-		ky2 = py2;
-
-		//	カーソルキーとスペースキーの値をよみとり年数に確定
-		keyL =CheckHitKey(KEY_INPUT_LEFT);
-		keyR = CheckHitKey(KEY_INPUT_RIGHT);
-		keyU = CheckHitKey(KEY_INPUT_UP);
-		keyD = CheckHitKey(KEY_INPUT_DOWN);
-
-		//	カーソルの舌を押したとき、時間による嬌声落下などでぷよが落下中ならtrueになるフラグ
-		flag = false;
-
-		//	スペースキーが押されている場合、仮のぷよ座標を回転
-		if (PushHitKey(KEY_INPUT_SPACE))
+		switch (status)
 		{
-			if (kx2 > kx1)
+		case NEXT:	//	ネクストぷよ出現
+			px1 = 3; py1 = 1; px2 = 3; py2 = 0;	//	動かすぷよを初期位置にする
+			pNo1 = pNext1; pNo2 = pNext2;		//	ネクストぷよから動かすぷよの種類を引継ぎ
+			pNext1 = rand() % 5; pNext2 = rand() % 5;	//	ネクストぷよの再設定
+			status = NORMAL;
+			break;
+
+		case NORMAL:	//	通常
+			//	仮の座標にぷよの座標を入れておく
+			kx1 = px1;
+			ky1 = py1;
+			kx2 = px2;
+			ky2 = py2;
+
+			//	カーソルキーとスペースキーの値をよみとり年数に確定
+			keyL = CheckHitKey(KEY_INPUT_LEFT);
+			keyR = CheckHitKey(KEY_INPUT_RIGHT);
+			keyU = CheckHitKey(KEY_INPUT_UP);
+			keyD = CheckHitKey(KEY_INPUT_DOWN);
+
+			//	カーソルの舌を押したとき、時間による嬌声落下などでぷよが落下中ならtrueになるフラグ
+			flag = false;
+
+			//	スペースキーが押されている場合、仮のぷよ座標を回転
+			if (PushHitKey(KEY_INPUT_SPACE))
 			{
-				kx2 = kx1;
-				ky2 = ky1 + 1;
-			}
-			else if (kx2 < kx1)
-			{
-				kx2 = kx1;
-				ky2 = ky1 - 1;
-			}
-			else if (ky2 > ky1)
-			{
-				ky2 = ky1;
-				kx2 = kx1 - 1;
-			}
-			else
-			{
-				ky2 = ky1;
-				kx2 = kx1 + 1;
-			}
-		}
-		//	下が押されたとき、ぷよのｙ座標を＋１し、落下フラグをセットする
-		//	推した瞬間はすぐに落下、押し続けているならキーリピート時間10ミリ秒をすぎたときだけ落下
-		else if (PushHitKey(KEY_INPUT_DOWN) ||
-			CheckHitKey(KEY_INPUT_DOWN) && nowTime - rpt > 10)
-		{
-			ky1++; ky2++; 
-			flag = true;
-			rpt = nowTime;
-		}
-		//	左右キーを推したときも同じくぷよの座標を左右に動かす
-		else if (PushHitKey(KEY_INPUT_LEFT) ||
-			CheckHitKey(KEY_INPUT_LEFT) && nowTime - rpt > 150)
-		{
-			kx1--; kx2--;
-			rpt = nowTime;
-		}
-		else if (PushHitKey(KEY_INPUT_RIGHT) ||
-			CheckHitKey(KEY_INPUT_RIGHT) && nowTime - rpt > 150)
-		{
-			kx1++; kx2++;
-			rpt = nowTime;
-		}
-		//	どのキーも押されていないとき嬌声落下時間をすぎていればぷよのｙ座標を＋１して落下フラグをセット
-		else if (nowTime - downCount > downTime)
-		{
-			ky1++; ky2++;
-			flag = true;
-			downCount = nowTime;
-		}
-		
-		//	もしぷよを動かした先ならば、実際の座標に仮の座標を入れます
-		if (field[ky1][kx1] == -1 &&
-			field[ky2][kx2] == -1)
-		{
-			px1 = kx1; py1 = ky1;
-			px2 = kx2; py2 = ky2;
-		}
-		//	もしぷよを動かした先が空ではなく壁か他のぷよに当たったとかつ落下中のとき
-		else if (flag)
-		{
-			//	現在のぷ夜を画面配列に入れる
-			field[py1][px1] = pNo1;
-			field[py2][px2] = pNo2;
-			//	状態変数を落下中にする
-			status = FALL;
-		}
-		break;
-
-	case FALL:	//	ぷよ落下
-		Sleep(50);	//	５０f待機
-		flag = false;
-
-		//	ぷよが一つでも落下中であればフラグが正になる
-		//	画面の一番下から上へ順次調べてる
-		for (int y = 12; y >= 0; y--)
-		{
-			for (int x = 1; x < 7; x++)
-			{
-				//	現在調べている座標にぷよがあるかつその一つ下が空間ならば
-				if (field[y][x] != -1 && field[y + 1][x] == -1)
+				if (kx2 > kx1)
 				{
-					//	落下処理を行う
-					field[y + 1][x] = field[y][x];
-					field[y][x] = -1;
-					flag = true;
+					kx2 = kx1;
+					ky2 = ky1 + 1;
+				}
+				else if (kx2 < kx1)
+				{
+					kx2 = kx1;
+					ky2 = ky1 - 1;
+				}
+				else if (ky2 > ky1)
+				{
+					ky2 = ky1;
+					kx2 = kx1 - 1;
+				}
+				else
+				{
+					ky2 = ky1;
+					kx2 = kx1 + 1;
 				}
 			}
-		}
-
-		//	ぷよが一つも落下中でなければ状態をぷよ消しチェックにする
-		if (flag == false)
-		{
-			status = ERASE1;
-		}
-		break;
-
-	case ERASE1:	//ぷよ消去前
-		flag = false;	//	一つでも連結ぷよがあればこのフラグがtrueになる
-
-		//	結合チェック配列と結合リストを全てクリア
-		for (int y = 0; y < 15; y++)
-		{
-			for (int x = 0; x < 8; x++)
+			//	下が押されたとき、ぷよのｙ座標を＋１し、落下フラグをセットする
+			//	推した瞬間はすぐに落下、押し続けているならキーリピート時間10ミリ秒をすぎたときだけ落下
+			else if (PushHitKey(KEY_INPUT_DOWN) ||
+				CheckHitKey(KEY_INPUT_DOWN) && nowTime - rpt > 10)
 			{
-				cmb[y][x] = 0;
+				ky1++; ky2++;
+				flag = true;
+				rpt = nowTime;
 			}
-		}
-		for (int i = 0; i < 30; i++)
-		{
-			eraceList[i] = false;
-		}
-
-		//	画面の一番下から上、左から右に順次結合チェック
-		for (int y = 13 ,i = 0; y >= 0; y--)
-		{
-			for (int x = 1; x < 7; ++x)
+			//	左右キーを推したときも同じくぷよの座標を左右に動かす
+			else if (PushHitKey(KEY_INPUT_LEFT) ||
+				CheckHitKey(KEY_INPUT_LEFT) && nowTime - rpt > 150)
 			{
-				//	まだ結合チェックを行っていなくてなおかつそこが空間でなければ
-				if (cmb[y][x] == 0 && 
-					field[y][x] != -1 &&
-					field[y][x] != 5)
-				{
-					i++;
-					
-					//	現在の座標にあるぷよから繋がっているぷよの数を変数retに代入
-					int ret = CheckCombine(x, y, field[y][x],i);
+				kx1--; kx2--;
+				rpt = nowTime;
+			}
+			else if (PushHitKey(KEY_INPUT_RIGHT) ||
+				CheckHitKey(KEY_INPUT_RIGHT) && nowTime - rpt > 150)
+			{
+				kx1++; kx2++;
+				rpt = nowTime;
+			}
+			//	どのキーも押されていないとき嬌声落下時間をすぎていればぷよのｙ座標を＋１して落下フラグをセット
+			else if (nowTime - downCount > downTime)
+			{
+				ky1++; ky2++;
+				flag = true;
+				downCount = nowTime;
+			}
 
-					//	繋がってるぷよの数が４以上ならば
-					if (ret >= 4)
+			//	もしぷよを動かした先ならば、実際の座標に仮の座標を入れます
+			if (field[ky1][kx1] == -1 &&
+				field[ky2][kx2] == -1)
+			{
+				px1 = kx1; py1 = ky1;
+				px2 = kx2; py2 = ky2;
+			}
+			//	もしぷよを動かした先が空ではなく壁か他のぷよに当たったとかつ落下中のとき
+			else if (flag)
+			{
+				//	現在のぷ夜を画面配列に入れる
+				field[py1][px1] = pNo1;
+				field[py2][px2] = pNo2;
+				//	状態変数を落下中にする
+				status = FALL;
+			}
+			break;
+
+		case FALL:	//	ぷよ落下
+			Sleep(50);	//	５０f待機
+			flag = false;
+
+			//	ぷよが一つでも落下中であればフラグが正になる
+			//	画面の一番下から上へ順次調べてる
+			for (int y = 12; y >= 0; y--)
+			{
+				for (int x = 1; x < 7; x++)
+				{
+					//	現在調べている座標にぷよがあるかつその一つ下が空間ならば
+					if (field[y][x] != -1 && field[y + 1][x] == -1)
 					{
-						flag = true;			//	連結フラグをセット
-						eraceList[i] = true;	//	結合リストをセット
-						score += ret * 10;		//	得点を繋がった数＊１０
+						//	落下処理を行う
+						field[y + 1][x] = field[y][x];
+						field[y][x] = -1;
+						flag = true;
 					}
 				}
 			}
-		}
 
-		if (flag)		//	結合ぷよが存在する場合
-		{
+			//	ぷよが一つも落下中でなければ状態をぷよ消しチェックにする
+			if (flag == false)
+			{
+				status = ERASE1;
+			}
+			break;
+
+		case ERASE1:	//ぷよ消去前
+			flag = false;	//	一つでも連結ぷよがあればこのフラグがtrueになる
+
+			//	結合チェック配列と結合リストを全てクリア
+			for (int y = 0; y < 15; y++)
+			{
+				for (int x = 0; x < 8; x++)
+				{
+					cmb[y][x] = 0;
+				}
+			}
+			for (int i = 0; i < 30; i++)
+			{
+				eraceList[i] = false;
+			}
+
+			//	画面の一番下から上、左から右に順次結合チェック
+			for (int y = 13, i = 0; y >= 0; y--)
+			{
+				for (int x = 1; x < 7; ++x)
+				{
+					//	まだ結合チェックを行っていなくてなおかつそこが空間でなければ
+					if (cmb[y][x] == 0 &&
+						field[y][x] != -1 &&
+						field[y][x] != 5)
+					{
+						i++;
+
+						//	現在の座標にあるぷよから繋がっているぷよの数を変数retに代入
+						int ret = CheckCombine(x, y, field[y][x], i);
+
+						//	繋がってるぷよの数が４以上ならば
+						if (ret >= 4)
+						{
+							flag = true;			//	連結フラグをセット
+							eraceList[i] = true;	//	結合リストをセット
+							score += ret * 10;		//	得点を繋がった数＊１０
+						}
+					}
+				}
+			}
+
+			if (flag)		//	結合ぷよが存在する場合
+			{
+				for (int y = 13; y >= 0; y--)
+				{
+					for (int x = 1; x < 7; x++)
+					{
+						if (eraceList[cmb[y][x]])
+						{
+							field[y][x] = 5;	//	結合ぷ夜を灰色の消しぷよに入れ替え
+						}
+					}
+				}
+				status = ERASE2;
+			}
+			else			//	結合ぷよが存在しない場合
+			{
+				for (int y = 1; y >= 0; y--)
+				{
+					for (int x = 1; x < 7; x++)
+					{
+						if (field[y][x] != -1)	//	上部２段のどこかにぷよが存在するかを調べる
+						{
+							overFlag = true;	//	あればゲームオーバーフラグをセット
+						}
+					}
+				}
+				status = NEXT;
+			}
+			break;
+
+		case ERASE2:	//	ぷよ消去中
+			Sleep(500);	//	５００ｆ待機
 			for (int y = 13; y >= 0; y--)
 			{
 				for (int x = 1; x < 7; x++)
 				{
-					if (eraceList[cmb[y][x]])
+					if (field[y][x] == 5)
 					{
-						field[y][x] = 5;	//	結合ぷ夜を灰色の消しぷよに入れ替え
+						field[y][x] = -1;
 					}
 				}
 			}
-			status = ERASE2;
+			status = FALL;
 		}
-		else			//	結合ぷよが存在しない場合
-		{
-			for (int y = 1; y >= 0; y--)
-			{
-				for (int x = 1; x < 7; x++)
-				{
-					if (field[y][x] != -1)	//	上部２段のどこかにぷよが存在するかを調べる
-					{
-						overFlag = true;	//	あればゲームオーバーフラグをセット
-					}
-				}
-			}
-			status = NEXT;
-		}
-		break;
-
-	case ERASE2:	//	ぷよ消去中
-		Sleep(500);	//	５００ｆ待機
-		for (int y = 13; y >= 0; y--)
-		{
-			for (int x = 1; x < 7; x++)
-			{
-				if (field[y][x] == 5)
-				{
-					field[y][x] = -1;
-				}
-			}
-		}
-		status = FALL;
 	}
 	
 	//	描画処理
@@ -290,7 +293,7 @@ void Game::Draw()
 		DrawRectGraph(208, 144 + 32, pNext1 * 32, 0, 32, 32, puyo, TRUE);
 	}
 
-	if (overFlag)
+	if (overFlag)	//	ゲームオーバーになったらゲームオーバーテキストを表示
 	{
 		DrawString(100, 100, "GameOver...", GetColor(255, 255, 255));
 	}
