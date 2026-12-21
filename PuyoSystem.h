@@ -26,6 +26,10 @@ class PuyoSystem
 	int cpuTargetX = 3;
 	int cpuTargetY = 0;
 	int drawX = 0;
+	void DecideCPU();
+	int DropY(int copy[15][8], int x);
+	int CountConnect(int copy[15][8], int x, int y, int pno);
+	int HeightPenalty(int copy[15][8]);
 
 	time_t nowTime;
 

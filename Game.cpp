@@ -1,11 +1,14 @@
 #include"Game.h"
+#include<random>
 
 /// <summary>
 /// èâä˙âªèàóù
 /// </summary>
 void Game::Initialize()
 {
-	pyoSys.Initialize();
+	srand((unsigned int)time(NULL));
+	playerSys.Initialize(false,0);
+	npcSys.Initialize(true, 400);
 }
 
 /// <summary>
@@ -13,7 +16,8 @@ void Game::Initialize()
 /// </summary>
 void Game::Update()
 {
-	pyoSys.Update();
+	playerSys.Update();
+	npcSys.Update();
 }
 
 /// <summary>
@@ -21,6 +25,6 @@ void Game::Update()
 /// </summary>
 void Game::Exit()
 {
-	pyoSys.Exit();
+	playerSys.Exit();
 }
 

@@ -4,7 +4,8 @@
 
 class Game
 {
-	PuyoSystem pyoSys;
+	PuyoSystem playerSys;
+	PuyoSystem npcSys;
 
 public:
 	void Initialize();	//	‰Šú‰»ˆ—

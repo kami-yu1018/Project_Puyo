@@ -56,17 +56,22 @@ void PuyoSystem::Update()
 			pNext1 = rand() % 5; pNext2 = rand() % 5;	//	ネクストぷよの再設定
 			rensa = 0;	//	連鎖をリセット
 			status = NORMAL;
+			if (isCPU)
+			{
+				DecideCPU();
+			}
 			break;
 
 		case NORMAL:	//	通常
+			//	仮の座標にぷよの座標を入れておく
+			kx1 = px1;
+			ky1 = py1;
+			kx2 = px2;
+			ky2 = py2;
+
 			if (!isCPU)
 			{
-				//	仮の座標にぷよの座標を入れておく
-				kx1 = px1;
-				ky1 = py1;
-				kx2 = px2;
-				ky2 = py2;
-
+				
 				//	移動用キーと回転用キーが押されているかどうかを調べる
 				keyL = CheckHitKey(KEY_INPUT_LEFT);
 				keyR = CheckHitKey(KEY_INPUT_RIGHT);
@@ -418,4 +423,56 @@ bool PuyoSystem::CheckGameOver()
 		return true;
 	}
 	return false;
+}
+
+
+void PuyoSystem::DecideCPU()
+{
+	const int dx[4] = { 0,1,0,-1 };
+	const int dy[4] = { -1,0,1,0 };
+	int bestscore = -100000;
+
+	for (int rot = 0; rot < 4; rot++)
+	{
+		for (int x = 1; x < 7; x++)
+		{
+			int x2 = x + dx[rot];
+			if (x2 < 1 || x2>6)
+			{
+				continue;
+			}
+			int copy[15][8];
+			memcpy(copy, field, sizeof(copy));
+
+			int y1, y2;
+			if (rot == 2)
+			{
+				y2 = DropY(copy, x2); if (y2 < 0)	continue;
+				copy[y2][x2] = pNo2;
+				y1 = DropY(copy, x); if (y1 < 0)	continue;
+				copy[y1][x] = pNo1;
+			}
+			else
+			{
+				y1 = DropY(copy, x); if (y1 < 0)	continue;
+				copy[y1][x] = pNo1;
+				y2 = DropY(copy, x2); if (y2 < 0)	continue;
+				copy[y2][x2] = pNo2;
+			}
+
+			int c1 = CountConnect(copy, x, y1, pNo1);
+			int c2 = CountConnect(copy, x2, y2, pNo2);
+			int score = c1 * c1 + c2 * c2;
+			if (c1 >= 4)	score += 1000;
+			if (c2 >= 4)	score += 1000;
+			score -= HeightPenalty(copy);
+
+			if (score > bestscore)
+			{
+				bestscore = score;
+				cpuTargetX = x;
+				cpuTargetY = rot;	//	回転目標
+			}
+		}
+	}
 }
