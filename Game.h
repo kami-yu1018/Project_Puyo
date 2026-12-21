@@ -42,5 +42,6 @@ public:
 	void Draw();		//	•`‰æˆ—
 
 	int CheckCombine(int x, int y, int pno, int cno);
+	bool CheckGameOver();
 
 };

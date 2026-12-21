@@ -334,3 +334,12 @@ int Game::CheckCombine(int x, int y, int pno, int cno)
 
 	return cmbAm;
 }
+
+bool Game::CheckGameOver()
+{
+	if (overFlag)
+	{
+		return true;
+	}
+	return false;
+}
