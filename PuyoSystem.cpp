@@ -96,6 +96,20 @@ void PuyoSystem::Update()
 					ky2 = ky1;
 					kx2 = kx1 + 1;
 				}
+
+				if (field[ky2][kx2] == 5)	//	壁際で回転した際、周りに何もなかったら壁を押して回転する
+				{
+					if (field[ky1][kx1 - 1] == -1)
+					{
+						kx2 = kx1;
+						kx1 = kx1 - 1;
+					}
+					else if (field[ky1][kx1 + 1] == -1)
+					{
+						kx2 = kx1;
+						kx1 = kx1 + 1;
+					}
+				}
 			}
 			else if (keyQ)	//	Qキーで左回転
 			{
@@ -119,24 +133,37 @@ void PuyoSystem::Update()
 					ky2 = ky1;
 					kx2 = kx1 - 1;
 				}
+				if (field[ky2][kx2] == 5)
+				{
+					if (field[ky1][kx1 - 1] == -1)
+					{
+						kx2 = kx1;
+						kx1 = kx1 - 1;
+					}
+					else if (field[ky1][kx1 + 1] == -1)
+					{
+						kx2 = kx1;
+						kx1 = kx1 + 1;
+					}
+				}
 			}
 			//	下が押されたとき、ぷよのｙ座標を＋１し、落下フラグをセットする
 			//	押した瞬間はすぐに落下、押し続けているならキーリピート時間10ミリ秒をすぎたときだけ落下
-			else if (keyD ||
-				keyD && nowTime - rpt > 10)
+			else if (PushHitKey(KEY_INPUT_DOWN) ||
+				keyD && nowTime - rpt > 50)
 			{
 				ky1++; ky2++;
 				flag = true;
 				rpt = nowTime;
 			}
 			//	左右キーを推したときも同じくぷよの座標を左右に動かす
-			else if (keyL ||
+			else if (PushHitKey(KEY_INPUT_LEFT) ||
 				keyL && nowTime - rpt > 150)
 			{
 				kx1--; kx2--;
 				rpt = nowTime;
 			}
-			else if (keyR ||
+			else if (PushHitKey(KEY_INPUT_RIGHT) ||
 				keyR && nowTime - rpt > 150)
 			{
 				kx1++; kx2++;
