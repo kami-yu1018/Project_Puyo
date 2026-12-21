@@ -5,7 +5,7 @@
 /// <summary>
 /// 初期化処理
 /// </summary>
-void PuyoSystem::Initialize()
+void PuyoSystem::Initialize(bool cpu,int offsetX)
 {
 	puyo = LoadGraph("image/puyo.png");	//	画像を読み込み
 
@@ -28,6 +28,9 @@ void PuyoSystem::Initialize()
 	pNext1 = rand() % 5; pNext2 = rand() % 5;
 
 	nowTime = time(NULL);
+
+	isCPU = cpu;
+	drawX = offsetX;
 }
 
 /// <summary>
@@ -56,20 +59,28 @@ void PuyoSystem::Update()
 			break;
 
 		case NORMAL:	//	通常
-			//	仮の座標にぷよの座標を入れておく
-			kx1 = px1;
-			ky1 = py1;
-			kx2 = px2;
-			ky2 = py2;
+			if (!isCPU)
+			{
+				//	仮の座標にぷよの座標を入れておく
+				kx1 = px1;
+				ky1 = py1;
+				kx2 = px2;
+				ky2 = py2;
 
-			//	移動用キーと回転用キーが押されているかどうかを調べる
-			keyL = CheckHitKey(KEY_INPUT_LEFT);
-			keyR = CheckHitKey(KEY_INPUT_RIGHT);
-			keyU = CheckHitKey(KEY_INPUT_UP);
-			keyD = CheckHitKey(KEY_INPUT_DOWN);
+				//	移動用キーと回転用キーが押されているかどうかを調べる
+				keyL = CheckHitKey(KEY_INPUT_LEFT);
+				keyR = CheckHitKey(KEY_INPUT_RIGHT);
+				keyU = CheckHitKey(KEY_INPUT_UP);
+				keyD = CheckHitKey(KEY_INPUT_DOWN);
 
-			keyE = PushHitKey(KEY_INPUT_E);
-			keyQ = PushHitKey(KEY_INPUT_Q);
+				keyE = PushHitKey(KEY_INPUT_E);
+				keyQ = PushHitKey(KEY_INPUT_Q);
+			}
+			else
+			{
+				cpuTime = nowTime;
+			}
+			
 
 			//	カーソルの下を押したとき、時間による強制落下などでぷよが落下中ならtrueになるフラグ
 			flag = false;
@@ -169,7 +180,7 @@ void PuyoSystem::Update()
 				kx1++; kx2++;
 				rpt = nowTime;
 			}
-			//	どのキーも押されていないとき嬌声落下時間をすぎていればぷよのｙ座標を＋１して落下フラグをセット
+			//	どのキーも押されていないとき強制落下時間をすぎていればぷよのｙ座標を＋１して落下フラグをセット
 			else if (nowTime - downCount > downTime)
 			{
 				ky1++; ky2++;

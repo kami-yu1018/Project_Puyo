@@ -21,6 +21,12 @@ class PuyoSystem
 
 	int rensa = 0;	//	連鎖数を入れるよう変数
 
+	bool isCPU = false;
+	int cpuTime = 0;
+	int cpuTargetX = 3;
+	int cpuTargetY = 0;
+	int drawX = 0;
+
 	time_t nowTime;
 
 	enum
@@ -34,7 +40,7 @@ class PuyoSystem
 	status = NEXT;
 
 public:
-	void Initialize();	//	初期化処理
+	void Initialize(bool cpu,int offsetX);	//	初期化処理
 	void Update();		//	更新処理
 	void Exit();		//	終了処理
 
