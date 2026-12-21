@@ -50,6 +50,7 @@ void Game::Update()
 			px1 = 3; py1 = 1; px2 = 3; py2 = 0;	//	動かすぷよを初期位置にする
 			pNo1 = pNext1; pNo2 = pNext2;		//	ネクストぷよから動かすぷよの種類を引継ぎ
 			pNext1 = rand() % 5; pNext2 = rand() % 5;	//	ネクストぷよの再設定
+			rensa = 0;	//	連鎖をリセット
 			status = NORMAL;
 			break;
 
@@ -66,7 +67,7 @@ void Game::Update()
 			keyU = CheckHitKey(KEY_INPUT_UP);
 			keyD = CheckHitKey(KEY_INPUT_DOWN);
 
-			//	カーソルの舌を押したとき、時間による嬌声落下などでぷよが落下中ならtrueになるフラグ
+			//	カーソルの下を押したとき、時間による強制落下などでぷよが落下中ならtrueになるフラグ
 			flag = false;
 
 			//	スペースキーが押されている場合、仮のぷよ座標を回転
@@ -94,7 +95,7 @@ void Game::Update()
 				}
 			}
 			//	下が押されたとき、ぷよのｙ座標を＋１し、落下フラグをセットする
-			//	推した瞬間はすぐに落下、押し続けているならキーリピート時間10ミリ秒をすぎたときだけ落下
+			//	押した瞬間はすぐに落下、押し続けているならキーリピート時間10ミリ秒をすぎたときだけ落下
 			else if (PushHitKey(KEY_INPUT_DOWN) ||
 				CheckHitKey(KEY_INPUT_DOWN) && nowTime - rpt > 10)
 			{
@@ -223,6 +224,7 @@ void Game::Update()
 						}
 					}
 				}
+				rensa++;	//	連鎖を1増やす
 				status = ERASE2;
 			}
 			else			//	結合ぷよが存在しない場合
@@ -290,6 +292,11 @@ void Game::Draw()
 		//	ネクストぷよを表示
 		DrawRectGraph(208, 144, pNext2 * 32, 0, 32, 32, puyo, TRUE);
 		DrawRectGraph(208, 144 + 32, pNext1 * 32, 0, 32, 32, puyo, TRUE);
+	}
+
+	if (rensa != 0)
+	{
+		DrawFormatString(50, 250, GetColor(255, 255, 255), "%dれんさ！", rensa);
 	}
 
 	//	スコアの表示

@@ -22,6 +22,8 @@ protected:
 	int downTime = 1000;		//	強制落下時間
 	int downCount;			//	カウンタ
 
+	int rensa = 0;	//	連鎖数を入れるよう変数
+
 	time_t nowTime;
 
 	enum
