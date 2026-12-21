@@ -281,7 +281,6 @@ void Game::Draw()
 		}
 	}
 
-	
 	if (status == NORMAL)
 	{
 		//	現在のぷよを表示
@@ -293,9 +292,12 @@ void Game::Draw()
 		DrawRectGraph(208, 144 + 32, pNext1 * 32, 0, 32, 32, puyo, TRUE);
 	}
 
+	//	スコアの表示
+	DrawFormatString(20, 500, GetColor(255, 255, 255), "score:%d", score);
+
 	if (overFlag)	//	ゲームオーバーになったらゲームオーバーテキストを表示
 	{
-		DrawString(100, 100, "GameOver...", GetColor(255, 255, 255));
+		DrawString(50, 250, "GameOver...", GetColor(255, 255, 255));
 	}
 }
 
